@@ -8,8 +8,8 @@
   </div>
 
   <div *ngIf="loading" class="status-box">Cargando catálogo...</div>
-  <div *ngIf="errorMessage" class="status-box status-error">{{ errorMessage }}</div>
-  <div *ngIf="message" class="status-box status-success">{{ message }}</div>
+  <div *ngIf="errorMessage && !loading" class="status-box status-error">{{ errorMessage }}</div>
+  <div *ngIf="message && !loading" class="status-box status-success">{{ message }}</div>
 
   <div *ngIf="series.length > 0" class="series-container">
     <div class="catalog-controls">
@@ -29,11 +29,13 @@
       <ul>
         <li *ngFor="let serie of displayedSeries" [id]="'serie-'+serie.idSerie" class="serie-item" [class.highlight]="highlightedSerieId===serie.idSerie">
           <div class="serie-row">
-            <div>
-              <h3 class="serie-titulo" (click)="viewSerieDetail(serie)">{{ serie.titulo }}</h3>
-              <span class="serie-type">Tipo de serie: {{ serie.tipo | uppercase }}</span>
+            <div class="serie-main-info">
+              <h3 class="serie-titulo" (click)="toggleSerieExpanded(serie)">{{ serie.titulo }}</h3>
+              <span class="serie-type">{{ serie.tipo | uppercase }}</span>
             </div>
-            <a class="add-link" href="#" (click)="addPending(serie); $event.preventDefault(); $event.stopPropagation()">{{ isSerieAdded(serie) ? '✓ Agregada' : 'Agregar' }}</a>
+            <button class="btn btn-agregar" [ngClass]="{'btn-agregada': isSerieAdded(serie)}" (click)="addPending(serie); $event.stopPropagation()">
+              {{ isSerieAdded(serie) ? '✓ Agregada' : 'Agregar' }}
+            </button>
           </div>
 
           <div *ngIf="expandedSerieId===serie.idSerie" class="inline-detail">

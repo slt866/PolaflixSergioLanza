@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
+import { forkJoin, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { PolaflixService, Serie } from '../../services/polaflix.service';
+import { Serie } from '../../services/models';
+import { SerieService } from '../../services/serie.service';
+import { UsuarioService } from '../../services/usuario.service';
+import { UsuarioSeriesService } from '../../services/usuario-series.service';
 
 @Component({
   selector: 'app-catalog',
@@ -19,19 +22,24 @@ export class CatalogComponent implements OnInit {
   initials: string[] = [];
   selectedInitial = 'A';
   searchTerm = '';
+  searchPrefix = '';
   highlightedSerieId: number | null = null;
   expandedSerieId: number | null = null;
   loading = true;
   message = '';
   errorMessage = '';
-  selectedSerie: Serie | null = null;
-  showDetailModal = false;
   userSeries: Set<number> = new Set();
 
-  constructor(private route: ActivatedRoute, private polaflixService: PolaflixService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private serieService: SerieService,
+    private usuarioService: UsuarioService,
+    private usuarioSeriesService: UsuarioSeriesService
+  ) {}
 
   ngOnInit(): void {
-    this.initials = Array.from({length:26}).map((_,i)=> String.fromCharCode(65+i));
+    this.initials = Array.from({ length: 26 }).map((_, i) => String.fromCharCode(65 + i));
     this.route.paramMap
       .pipe(
         tap(params => {
@@ -40,7 +48,7 @@ export class CatalogComponent implements OnInit {
           this.message = '';
           this.loadUsuario();
         }),
-        switchMap(() => this.polaflixService.getSeries())
+        switchMap(() => this.serieService.getSeries())
       )
       .subscribe({
         next: series => {
@@ -57,6 +65,12 @@ export class CatalogComponent implements OnInit {
 
   get displayedSeries(): Serie[] {
     if (!this.series || this.series.length === 0) return [];
+    if (this.searchPrefix) {
+      return this.series.filter(s => {
+        const titulo = (s.titulo ?? '').toLowerCase();
+        return titulo.startsWith(this.searchPrefix);
+      });
+    }
     return this.series.filter(s => {
       const titulo = s.titulo ?? '';
       if (!titulo) return false;
@@ -70,43 +84,58 @@ export class CatalogComponent implements OnInit {
 
   setInitial(letter: string): void {
     this.selectedInitial = letter;
+    this.searchPrefix = '';
     this.highlightedSerieId = null;
     this.expandedSerieId = null;
   }
 
   searchByName(): void {
     const term = (this.searchTerm ?? '').trim().toLowerCase();
-    if (!term) return;
-    const found = this.series.find(s => (s.titulo ?? '').toLowerCase() === term || (s.titulo ?? '').toLowerCase().includes(term));
-    if (!found) {
-      window.alert(`No se encontró la serie: ${this.searchTerm}`);
+    if (!term) {
+      this.searchPrefix = '';
+      this.errorMessage = '';
       return;
     }
-    const first = (found.titulo ?? '').charAt(0).toUpperCase();
-    const initial = (first >= 'A' && first <= 'Z') ? first : '0-9';
-    this.setInitial(initial);
-    this.highlightedSerieId = found.idSerie;
-    this.expandedSerieId = found.idSerie;
-    setTimeout(()=>{
-      const el = document.getElementById('serie-'+found.idSerie);
-      if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+
+    const matchingSeries = this.series.filter(s =>
+      (s.titulo ?? '').toLowerCase().startsWith(term)
+    );
+
+    if (matchingSeries.length === 0) {
+      this.errorMessage = `No se encontró la serie: ${this.searchTerm}`;
+      this.message = '';
+      this.searchPrefix = '';
+      return;
+    }
+
+    this.searchPrefix = term;
+    const firstChar = term.charAt(0).toUpperCase();
+    this.selectedInitial = firstChar >= 'A' && firstChar <= 'Z' ? firstChar : '0-9';
+    this.highlightedSerieId = matchingSeries[0].idSerie;
+    this.errorMessage = '';
+
+    setTimeout(() => {
+      const el = document.getElementById('serie-' + matchingSeries[0].idSerie);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 50);
   }
 
   loadUserSeries(): void {
-    this.polaflixService.getSeriesPendientes(this.userId).subscribe({
-      next: (series) => {
-        series.forEach(s => this.userSeries.add(s.idSerie));
-        this.polaflixService.getSeriesEmpezadas(this.userId).subscribe({
-          next: (series) => {
-            series.forEach(s => this.userSeries.add(s.idSerie));
-            this.polaflixService.getSeriesTerminadas(this.userId).subscribe({
-              next: (series) => {
-                series.forEach(s => this.userSeries.add(s.idSerie));
-              }
-            });
-          }
-        });
+    if (!this.userId) return;
+
+    this.userSeries.clear();
+    forkJoin({
+      pendientes: this.usuarioSeriesService.getSeriesPendientes(this.userId),
+      empezadas: this.usuarioSeriesService.getSeriesEmpezadas(this.userId),
+      terminadas: this.usuarioSeriesService.getSeriesTerminadas(this.userId)
+    }).subscribe({
+      next: ({ pendientes, empezadas, terminadas }) => {
+        pendientes.forEach(s => this.userSeries.add(s.idSerie));
+        empezadas.forEach(s => this.userSeries.add(s.idSerie));
+        terminadas.forEach(s => this.userSeries.add(s.idSerie));
+      },
+      error: error => {
+        this.errorMessage = error;
       }
     });
   }
@@ -116,70 +145,54 @@ export class CatalogComponent implements OnInit {
       return;
     }
 
-    this.polaflixService.getUsuarioById(this.userId).subscribe({
-      next: (usuario) => {
+    this.usuarioService.getUsuarioById(this.userId).subscribe({
+      next: usuario => {
         if (usuario?.nombreUsuario) {
           this.userName = usuario.nombreUsuario;
         }
       },
-      error: () => {
+      error: error => {
+        this.errorMessage = error;
       }
     });
   }
 
-  viewSerieDetail(serie: Serie): void {
+  toggleSerieExpanded(serie: Serie): void {
     if (this.expandedSerieId === serie.idSerie) {
       this.expandedSerieId = null;
     } else {
-      this.polaflixService.getSerieById(serie.idSerie).subscribe({
-        next: (serieDetailed) => {
-          const idx = this.series.findIndex(s => s.idSerie === serie.idSerie);
-          if (idx >= 0) this.series[idx] = serieDetailed;
-          this.expandedSerieId = serie.idSerie;
-        },
-        error: (error) => {
-          this.errorMessage = error;
-        }
-      });
+      this.expandedSerieId = serie.idSerie;
     }
-  }
-
-  closeDetailModal(): void {
-    this.showDetailModal = false;
-    this.selectedSerie = null;
   }
 
   addPending(serie: Serie): void {
     if (!this.userId) {
       this.errorMessage = 'ID de usuario inválido.';
+      this.message = '';
       return;
     }
-    this.polaflixService.addSeriePendiente(this.userId, serie.idSerie)
-      .subscribe({
-        next: () => {
-          this.message = `La serie '${serie.titulo}' se ha agregado a pendientes.`;
-          this.errorMessage = '';
-          this.userSeries.add(serie.idSerie);
-        },
-        error: error => {
-          this.errorMessage = error;
-          this.message = '';
-        }
-      });
+
+    if (this.isSerieAdded(serie)) {
+      this.message = `La serie '${serie.titulo}' ya está en tu lista.`;
+      this.errorMessage = '';
+      return;
+    }
+
+    this.usuarioSeriesService.addSeriePendiente(this.userId, serie.idSerie).subscribe({
+      next: () => {
+        this.message = `La serie '${serie.titulo}' se ha agregado a pendientes.`;
+        this.errorMessage = '';
+        this.userSeries.add(serie.idSerie);
+      },
+      error: error => {
+        this.errorMessage = error;
+        this.message = '';
+      }
+    });
   }
 
   isSerieAdded(serie: Serie): boolean {
     return this.userSeries.has(serie.idSerie);
-  }
-
-  getCreadores(): string {
-    if (!this.selectedSerie || !this.selectedSerie.creadores) return '';
-    return this.selectedSerie.creadores.map(c => c.nombrePersona).join(', ');
-  }
-
-  getActores(): string {
-    if (!this.selectedSerie || !this.selectedSerie.actores) return '';
-    return this.selectedSerie.actores.map(a => a.nombrePersona).join(', ');
   }
 
   getCreadoresFor(serie: Serie): string {
