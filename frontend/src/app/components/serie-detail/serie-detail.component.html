@@ -1,15 +1,5 @@
 <section class="serie-detail-container">
-  <!-- Header Navigation -->
-  <header class="serie-header">
-    <div class="header-left">
-      <button class="btn btn-secondary btn-small" (click)="volver()">Inicio</button>
-      <button class="btn btn-primary btn-small" (click)="irCatalogo()">Agregar Serie</button>
-      <button class="btn btn-secondary btn-small" disabled>Ver Cargos</button>
-    </div>
-    <div class="header-right">
-      <span class="user-welcome">Bienvenido {{ userName || 'Usuario' }}</span>
-    </div>
-  </header>
+  <app-header [userName]="userName" [userId]="userId"></app-header>
 
   <!-- Loading/Error -->
   <div *ngIf="loading" class="status-box">Cargando serie...</div>

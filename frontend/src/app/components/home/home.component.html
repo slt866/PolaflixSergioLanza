@@ -1,65 +1,34 @@
 <section class="home-container">
-  <header class="home-header">
-    <div class="header-content">
-      <h1>Bienvenido {{ userName || '...' }}</h1>
-      <div class="header-actions">
-        <a class="btn btn-primary" [routerLink]="['/catalogo', userId]">+ Agregar Serie</a>
-        <button class="btn btn-secondary" type="button">Ver cargos</button>
-      </div>
-    </div>
-  </header>
+  <app-header [userName]="userName" [userId]="userId"></app-header>
 
   <div *ngIf="loading" class="status-box">Cargando series...</div>
   <div *ngIf="errorMessage && !loading" class="status-box status-error">{{ errorMessage }}</div>
 
-  <!-- Secciones de series -->
   <div class="series-sections" *ngIf="!loading">
-    <!-- Series Pendientes -->
-    <section class="series-section">
-      <h2>Series Pendientes</h2>
-      <div *ngIf="seriesPendientes.length === 0" class="empty-message">
-        No tienes series pendientes. ¡Agrega una!
-      </div>
-      <div *ngIf="seriesPendientes.length > 0" class="series-row">
-        <div *ngFor="let serie of seriesPendientes" class="serie-item" (click)="viewSerieDetail(serie)">
-          <div class="serie-cover">
-            <h4>{{ serie.titulo }}</h4>
-            <span class="status-badge">Pendiente</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Series Empezadas -->
     <section class="series-section">
       <h2>Series Empezadas</h2>
-      <div *ngIf="seriesEmpezadas.length === 0" class="empty-message">
-        Aún no has empezado ninguna serie.
-      </div>
-      <div *ngIf="seriesEmpezadas.length > 0" class="series-row">
-        <div *ngFor="let serie of seriesEmpezadas" class="serie-item" (click)="viewSerieDetail(serie)">
-          <div class="serie-cover">
-            <h4>{{ serie.titulo }}</h4>
-            <span class="status-badge status-started">En progreso</span>
-          </div>
-        </div>
-      </div>
+      <ul class="series-list">
+        <li *ngFor="let serie of seriesEmpezadas" class="serie-line" (click)="viewSerieDetail(serie)">{{ serie.titulo }}</li>
+        <li *ngIf="seriesEmpezadas.length === 0" class="empty-message">Aún no has empezado ninguna serie.</li>
+      </ul>
     </section>
 
-    <!-- Series Terminadas -->
+    <section class="series-section">
+      <h2>Series Pendientes</h2>
+      <ul class="series-list">
+        <li *ngFor="let serie of seriesPendientes" class="serie-line" (click)="viewSerieDetail(serie)">{{ serie.titulo }}</li>
+        <li *ngIf="seriesPendientes.length === 0" class="empty-message">No tienes series pendientes. ¡Agrega una!</li>
+      </ul>
+    </section>
+
     <section class="series-section">
       <h2>Series Terminadas</h2>
-      <div *ngIf="seriesTerminadas.length === 0" class="empty-message">
-        No has terminado ninguna serie.
-      </div>
-      <div *ngIf="seriesTerminadas.length > 0" class="series-row">
-        <div *ngFor="let serie of seriesTerminadas" class="serie-item" (click)="viewSerieDetail(serie)">
-          <div class="serie-cover">
-            <h4>{{ serie.titulo }}</h4>
-            <span class="status-badge status-completed">Completada</span>
-          </div>
-        </div>
-      </div>
+      <ul class="series-list">
+        <li *ngFor="let serie of seriesTerminadas" class="serie-line" (click)="viewSerieDetail(serie)">{{ serie.titulo }}</li>
+        <li *ngIf="seriesTerminadas.length === 0" class="empty-message">No has terminado ninguna serie.</li>
+      </ul>
     </section>
   </div>
+
+  <div class="ad-banner">Banner Publicitario</div>
 </section>

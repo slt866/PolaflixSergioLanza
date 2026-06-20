@@ -1,0 +1,21 @@
+<div class="page-header">
+  <div class="header-left">
+    <div class="logo-box">P</div>
+  </div>
+
+  <div class="header-center">
+    <div class="welcome-text">Bienvenido <strong>{{ userName || '...' }}</strong></div>
+  </div>
+
+  <div class="header-right">
+    <div class="user-box">U</div>
+  </div>
+</div>
+
+<div class="header-separator"></div>
+
+<div class="nav-row">
+  <a routerLink="/" class="nav-button">Inicio</a>
+  <a [routerLink]="['/catalogo', userId]" class="nav-button">Agregar Serie</a>
+  <button class="nav-button" type="button" aria-disabled="true">Ver cargos</button>
+</div>

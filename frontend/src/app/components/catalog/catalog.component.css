@@ -1,18 +1,18 @@
 .catalog-shell {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
   padding: 20px;
-  background: linear-gradient(135deg, #1b1b2f 0%, #2d2d4f 100%);
+  background: #1b1b2f;
   min-height: 100vh;
 }
 
 .catalog-header {
+  max-width: 1200px;
+  margin: 0 auto 18px auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-bottom: 30px;
   background: rgba(255, 255, 255, 0.95);
   padding: 25px;
   border-radius: 12px;
@@ -113,6 +113,8 @@
 }
 
 .series-container {
+  max-width: 1200px;
+  margin: 0 auto 26px auto;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 12px;
   padding: 25px;

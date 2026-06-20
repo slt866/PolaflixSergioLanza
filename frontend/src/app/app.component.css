@@ -3,28 +3,96 @@
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #f5f6fb;
+  background: #1b1b2f;
   color: #1b1b2f;
 }
 
 .topbar {
-  background: #3f51b5;
-  color: white;
-  padding: 18px 24px;
+  background: #ffffff;
+  color: #1b1b2f;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  border-bottom: 1px solid #e6e6ef;
 }
 
 .brand {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   font-weight: 700;
+  margin-left: 12px;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#3f51b5,#6f78d6);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  margin-right: 8px;
+}
+
+.brand-text {
+  vertical-align: middle;
+  margin-left: 6px;
 }
 
 .subtitle {
   font-size: 0.95rem;
   opacity: 0.85;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.main-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nav-link {
+  background: transparent;
+  border: none;
+  color: #333;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.nav-link:hover {
+  background: #f2f2fb;
+}
+
+.nav-button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f2f2fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3f51b5;
+  font-weight: 700;
 }
 
 .content {

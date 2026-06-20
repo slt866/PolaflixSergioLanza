@@ -5,13 +5,14 @@ import { Serie, Temporada, Visualizacion } from '../../services/models';
 import { SerieService } from '../../services/serie.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { UsuarioSeriesService } from '../../services/usuario-series.service';
+import { HeaderComponent } from '../header/header.component';
 import { environment } from '../../../environments/environment';
 import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-serie-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HeaderComponent],
   templateUrl: './serie-detail.component.html',
   styleUrls: ['./serie-detail.component.css']
 })

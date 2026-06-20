@@ -7,11 +7,12 @@ import { Serie } from '../../services/models';
 import { SerieService } from '../../services/serie.service';
 import { UsuarioService } from '../../services/usuario.service';
 import { UsuarioSeriesService } from '../../services/usuario-series.service';
+import { HeaderComponent } from '../header/header.component';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, HeaderComponent],
   templateUrl: './catalog.component.html',
   styleUrls: ['./catalog.component.css']
 })
